@@ -8,6 +8,13 @@ The sample tests run against [Sauce Demo](https://www.saucedemo.com), a public d
 store built for automation practice, plus a small REST API sample against
 [JSONPlaceholder](https://jsonplaceholder.typicode.com).
 
+## Documentation
+
+- [Architecture](docs/architecture.md): layers, the loader chain, locator imports, wait-first keywords
+- [Writing tests](docs/writing-tests.md): adding tests and modules, locator and keyword guidelines
+- [Configuration](docs/configuration.md): variables, environments, tag selection, results
+- [Docker and CI](docs/docker-and-ci.md): image, parallel runs, GitHub Actions, Jenkins
+
 ## Quick start
 
 ```bash
