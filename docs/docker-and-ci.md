@@ -35,14 +35,36 @@ every suite; named rules add tags for a single suite:
 ```
 
 Suites that contain no test with the included tags are left out of the compose
-file. `run_in_parallel.sh` exits non-zero if any container failed, which makes
+file. Tags are read from per-test `[Tags]` lines and from suite-level
+`Test Tags`, which is how the DataDriver login matrix is selected. `run_in_parallel.sh` exits non-zero if any container failed, which makes
 it usable as a CI gate.
 
 ## GitHub Actions
 
-`.github/workflows/robot-tests.yml` installs the dependencies, runs the
-`regression` tag on every push and pull request, and uploads `results/` as an
-artifact. **Run workflow** in the Actions tab lets you choose another tag.
+`.github/workflows/robot-tests.yml` runs four jobs:
+
+1. **`lint`**: installs Robocop and runs `robocop check tests`. Any finding fails
+   the job.
+2. **`test`**: installs `requirements.txt`, runs the `regression` tag across the
+   UI, API and DataDriver suites with the Allure listener, and uploads two
+   artifacts: `robot-results` (Robot reports and screenshots) and
+   `allure-results` (raw Allure data).
+3. **`allure-report`** (pushes to `main` only, also when tests failed):
+   downloads `allure-results`, generates the HTML report with
+   `npx allure-commandline` on Java 21, and uploads it with
+   `actions/upload-pages-artifact`.
+4. **`deploy-pages`**: deploys that artifact with `actions/deploy-pages`. Only
+   this job gets `pages: write` and `id-token: write`; the workflow default is
+   `contents: read`.
+
+The report is served at
+https://mayurmstr.github.io/playwright-robot-ui-automation/. Before the first
+deployment, enable Pages under **Settings → Pages → Source: GitHub Actions**.
+Each deployment replaces the previous report; Allure history and trends are not
+carried over between runs.
+
+**Run workflow** in the Actions tab lets you choose another tag. All actions are
+pinned to their current major versions, which run on Node 24.
 
 ## Jenkins
 
@@ -52,3 +74,10 @@ sh 'python3 utils/generate_docker_compose.py --namespace b${BUILD_NUMBER} --imag
 sh 'utils/run_in_parallel.sh 4 b${BUILD_NUMBER}'
 robot outputPath: 'results-merge'
 ```
+
+## What the image contains
+
+`docker/requirements.txt` holds the runtime dependencies only: Robot Framework,
+the Browser library, RequestsLibrary, DependencyLibrary, DataDriver, pabot,
+`allure-robotframework` and `jsonschema`. Robocop is a development tool and is
+installed from the top-level `requirements.txt` instead.

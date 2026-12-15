@@ -1,5 +1,10 @@
 # Playwright + Robot Framework UI Automation
 
+[![Robot Framework tests](https://github.com/mayurmstr/playwright-robot-ui-automation/actions/workflows/robot-tests.yml/badge.svg)](https://github.com/mayurmstr/playwright-robot-ui-automation/actions/workflows/robot-tests.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Robot Framework](https://img.shields.io/badge/Robot%20Framework-7.3%2B-00c0b5?logo=robotframework&logoColor=white)](https://robotframework.org)
+[![Allure report](https://img.shields.io/badge/Allure-report-orange)](https://mayurmstr.github.io/playwright-robot-ui-automation/)
+
 A ready-to-use template for browser UI automation with **Robot Framework** and the
 **Browser library** (Playwright). It follows a keyword-driven, page-module layout
 and supports local runs, parallel runs in Docker, and CI on GitHub Actions.
@@ -7,6 +12,25 @@ and supports local runs, parallel runs in Docker, and CI on GitHub Actions.
 The sample tests run against [Sauce Demo](https://www.saucedemo.com), a public demo
 store built for automation practice, plus a small REST API sample against
 [JSONPlaceholder](https://jsonplaceholder.typicode.com).
+
+The latest Allure report from `main` is published at
+**https://mayurmstr.github.io/playwright-robot-ui-automation/**.
+
+## Features
+
+- **UI tests with Playwright** through the Robot Framework Browser library, with
+  wait-first wrapper keywords and a keyword / locator / data layering.
+- **API tests** with RequestsLibrary: full CRUD on JSONPlaceholder posts, a 404
+  negative case, response-time limits and JSON Schema validation (`jsonschema`).
+- **Data-driven tests**: a CSV login matrix expanded into one test per row with
+  [DataDriver](https://github.com/Snooz82/robotframework-datadriver), and
+  Robot's native `[Template]` for table-style API checks.
+- **Allure reporting** via the `allure-robotframework` listener, built and
+  deployed to GitHub Pages by CI.
+- **Robocop linting** tuned to the project's conventions and enforced in CI.
+- **Parallel execution** locally with pabot or one Docker container per suite.
+- **Environment configs** selected with `-v env_name:<name>`; secrets come from
+  environment variables.
 
 ## Documentation
 
@@ -29,6 +53,37 @@ python -m robot -d results tests/UI/Login/TestCases/login.robot
 ```
 
 Open `results/report.html` or `results/log.html` to see the results.
+
+Run only the API or data-driven tests:
+
+```bash
+python -m robot -d results -i api tests
+python -m robot -d results -i data_driven tests
+```
+
+## Allure report
+
+Add the Allure listener to any run, then build the HTML report with the Allure
+CLI (needs Java; `npx allure-commandline` downloads the CLI on the fly):
+
+```bash
+python -m robot --listener allure_robotframework:results/allure -d results tests
+npx allure-commandline generate results/allure --clean -o results/allure-report
+npx allure-commandline open results/allure-report
+```
+
+On every push to `main`, CI builds the report and deploys it to
+[GitHub Pages](https://mayurmstr.github.io/playwright-robot-ui-automation/).
+
+## Linting
+
+[Robocop](https://robocop.dev) checks every `.robot` file. Its settings are in
+`[tool.robocop]` in `pyproject.toml`; rules that contradict the documented
+conventions are disabled there with a reason.
+
+```bash
+robocop check tests        # exits non-zero on any finding; CI runs the same command
+```
 
 To watch the browser, override the browser variable:
 
@@ -57,10 +112,15 @@ tests/
     Locators/*.py       # static XPath strings + functions for dynamic locators
     Variables/*.py      # test data
     TestCases/*.robot   # executable suites
+    TestData/*.csv      # data files for DataDriver suites (Login module)
   API/
-    Keywords/ TestCases/          # RequestsLibrary sample
+    Keywords/api_keywords.robot   # one keyword per HTTP call + schema/timing checks
+    Lib/api_lib.py                # JSON Schema validation, response time
+    Variables/api_variables.py    # endpoints, limits, JSON schemas
+    TestCases/posts_api.robot     # CRUD, 404, timing, data-driven checks
 docker/                 # image, entrypoint and in-container runner
 utils/                  # compose generator + parallel runner
+pyproject.toml          # Robocop configuration
 ```
 
 ### How a suite is wired
@@ -126,9 +186,22 @@ open results-merge/report.html
 
 ## CI
 
-`.github/workflows/robot-tests.yml` runs the regression suite on every push and pull
-request and uploads the reports as a build artifact. Use **Run workflow** to pick a
-different tag.
+`.github/workflows/robot-tests.yml` has four jobs:
+
+| Job | Runs on | Does |
+|---|---|---|
+| `lint` | every push and pull request | `robocop check tests` |
+| `test` | every push and pull request | the `regression` tag (UI, API and data-driven suites) with the Allure listener; uploads `robot-results` and `allure-results` artifacts |
+| `allure-report` | pushes to `main` and manual runs on `main` | builds the Allure HTML report, even when tests failed |
+| `deploy-pages` | after `allure-report` | deploys the report to GitHub Pages |
+
+Use **Run workflow** to pick a different tag. Pages must be enabled once in the
+repository settings with **Source: GitHub Actions**.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). This project is licensed under the
+[MIT License](LICENSE).
 
 ## Adapting to your own site
 

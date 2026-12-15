@@ -1,4 +1,6 @@
 *** Settings ***
+Documentation     Product listing keywords: navigation, sorting, product details and
+...               add/remove-to-cart actions.
 Resource     ../../../Helper/loader.robot
 Library      ../Locators/inventory_locators.py
 Variables    ../Locators/inventory_locators.py
@@ -12,7 +14,7 @@ Go To Products Page
 Get All Product Names
     Wait For Elements State    ${inventory_list}    visible
     ${elements}=    Get Elements    ${inventory_item_names}
-    ${names}=    Create List
+    VAR    @{names}    @{EMPTY}
     FOR    ${element}    IN    @{elements}
         ${name}=    Get Text    ${element}
         Append To List    ${names}    ${name}
@@ -22,7 +24,7 @@ Get All Product Names
 Get All Product Prices
     Wait For Elements State    ${inventory_list}    visible
     ${elements}=    Get Elements    ${inventory_item_prices}
-    ${prices}=    Create List
+    VAR    @{prices}    @{EMPTY}
     FOR    ${element}    IN    @{elements}
         ${price}=    Get Text    ${element}
         Append To List    ${prices}    ${price}

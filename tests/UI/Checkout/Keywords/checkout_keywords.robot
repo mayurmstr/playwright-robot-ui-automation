@@ -1,4 +1,6 @@
 *** Settings ***
+Documentation     Cart and checkout keywords: cart contents, the information form,
+...               order overview totals and order completion.
 Resource     ../../../Helper/loader.robot
 Resource     ../../Inventory/Keywords/inventory_keywords.robot
 Library      ../Locators/checkout_locators.py
@@ -28,7 +30,7 @@ Verify Products In Cart
 Get Cart Items Total
     [Documentation]    Sums the prices of the given products as shown in the cart.
     [Arguments]    @{product_names}
-    ${total}=    Set Variable    ${0}
+    VAR    ${total}    ${0}
     FOR    ${product}    IN    @{product_names}
         ${locator}=    Get Cart Item Price Xpath    ${product}
         ${price_text}=    Wait And Get Text    ${locator}

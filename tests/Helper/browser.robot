@@ -2,26 +2,26 @@
 Documentation     Browser bootstrap keywords. The browser is chosen by the ${browser}
 ...               variable (Chrome, headlessChrome, Firefox, headlessFirefox).
 
+
 *** Keywords ***
 Set System Type
     ${os}=    Evaluate    platform.system()    platform
-    Set Global Variable    ${system}    ${os}
-    debug    Operating system: ${system}
+    VAR    ${SYSTEM}    ${os}    scope=GLOBAL    # robocop: off=no-global-variable
+    debug    Operating system: ${SYSTEM}
 
 Open Configured Browser
     [Documentation]    Opens the browser configured by ${browser} with a fresh context and page.
     Set System Type
-    ${download_dir}=    Set Variable    ${EXECDIR}${/}Results${/}downloads
-    Create Directory    ${download_dir}
-    Set Global Variable    ${global_downloadDir}    ${download_dir}
+    VAR    ${DOWNLOAD_DIR}    ${EXECDIR}${/}Results${/}downloads    scope=GLOBAL    # robocop: off=no-global-variable
+    Create Directory    ${DOWNLOAD_DIR}
     IF    '${browser}' == 'Chrome'
-        New Browser    chromium    headless=False    downloadsPath=${download_dir}    slowMo=${slow_mo}    timeout=90s
+        New Browser    chromium    headless=False    downloadsPath=${DOWNLOAD_DIR}    slowMo=${slow_mo}    timeout=90s
     ELSE IF    '${browser}' == 'headlessChrome'
-        New Browser    chromium    headless=True    downloadsPath=${download_dir}    timeout=90s
+        New Browser    chromium    headless=True    downloadsPath=${DOWNLOAD_DIR}    timeout=90s
     ELSE IF    '${browser}' == 'Firefox'
-        New Browser    firefox    headless=False    downloadsPath=${download_dir}    slowMo=${slow_mo}    timeout=90s
+        New Browser    firefox    headless=False    downloadsPath=${DOWNLOAD_DIR}    slowMo=${slow_mo}    timeout=90s
     ELSE IF    '${browser}' == 'headlessFirefox'
-        New Browser    firefox    headless=True    downloadsPath=${download_dir}    timeout=90s
+        New Browser    firefox    headless=True    downloadsPath=${DOWNLOAD_DIR}    timeout=90s
     ELSE
         Fail    Unsupported browser '${browser}'. Use Chrome, headlessChrome, Firefox or headlessFirefox.
     END

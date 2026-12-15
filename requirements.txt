@@ -2,5 +2,11 @@ robotframework>=7.3.2
 robotframework-browser>=19.13.0
 robotframework-requests>=0.9.4
 robotframework-dependencylibrary>=4.0.1
+robotframework-datadriver>=1.12.0
 robotframework-pabot>=2.18.0
+allure-robotframework>=2.13.0
+jsonschema>=4.18.0
 requests>=2.31.0
+
+# Development tooling (not installed in the Docker image)
+robotframework-robocop>=6.0.0

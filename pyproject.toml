@@ -1,0 +1,23 @@
+# Robocop (Robot Framework linter) configuration: `robocop check` picks this up
+# automatically. Rules listed under `ignore` conflict with the conventions in
+# CLAUDE.md / docs/writing-tests.md; everything else runs at its default severity.
+
+[tool.robocop]
+exclude = [".venv", "results", "results-merge"]
+
+[tool.robocop.lint]
+ignore = [
+    "missing-doc-keyword",          # DOC01: keyword names are written to be self-describing
+    "missing-doc-test-case",        # DOC02: "Test Case NN: <Verb> ..." names describe the test
+    "wrong-case-in-keyword-name",   # NAME02: logger keywords info / debug / steplog are lower-case by design
+    "wrong-case-in-keyword-call",   # NAME18: same, at the call sites
+    "wrong-import-order",           # IMP01: loader.robot imports Browser first on purpose
+    "builtin-imports-not-sorted",   # IMP02: same
+    "can-be-resource-file",         # MISC06: keyword files keep the .robot extension (see writing-tests.md)
+    "could-be-test-tags",           # TAG05: every test carries its own [Tags] line (module, regression, ticket)
+    "inconsistent-assignment",      # MISC04: misreports VAR statements, which have no '=' sign
+]
+configure = [
+    "too-many-calls-in-keyword.max_calls=15",    # LEN03: browser bootstrap needs 12
+    "too-many-calls-in-test-case.max_calls=15",  # LEN06: end-to-end checkout test needs 11
+]

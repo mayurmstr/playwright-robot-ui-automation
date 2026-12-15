@@ -10,14 +10,37 @@ on:
         description: "Tag to run (e.g. smoke, regression)"
         default: "regression"
 
+permissions:
+  contents: read
+
 jobs:
+  lint:
+    name: Robocop lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Robocop
+        run: pip install "$(grep -E '^robotframework-robocop' requirements.txt)"
+
+      # Uses [tool.robocop] in pyproject.toml; exits non-zero on any finding.
+      - name: Run Robocop
+        run: robocop check tests
+
   test:
+    name: Regression tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -33,11 +56,68 @@ jobs:
         run: |
           python -m robot --variable env_name:demo \
             --include "${{ github.event.inputs.include_tag || 'regression' }}" \
+            --listener allure_robotframework:results/allure \
             --outputdir results tests
 
-      - name: Upload report
-        if: always()
-        uses: actions/upload-artifact@v4
+      - name: Upload Robot report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
         with:
           name: robot-results
           path: results
+
+      - name: Upload Allure results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: allure-results
+          path: results/allure
+          if-no-files-found: ignore
+
+  allure-report:
+    name: Build Allure report
+    needs: test
+    # Publish only from main, and also when tests failed: the report is most useful then.
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: allure-results
+          path: allure-results
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "lts/*"
+
+      - name: Generate Allure report
+        run: npx --yes allure-commandline@2 generate allure-results --clean -o allure-report
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: allure-report
+
+  deploy-pages:
+    name: Deploy to GitHub Pages
+    needs: allure-report
+    if: ${{ !cancelled() && needs.allure-report.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

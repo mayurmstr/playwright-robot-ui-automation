@@ -1,0 +1,8 @@
+*** Test Cases ***,${username},${password},${expected_outcome},${expected_message},[Tags],[Documentation]
+Test Case 01: Verify standard_user can log in,standard_user,${login_password},success,Products,DEMO-111,Regular account lands on the products page.
+Test Case 02: Verify locked_out_user is blocked,locked_out_user,${login_password},error,${err_locked_out},DEMO-112,Locked account sees the locked-out error.
+Test Case 03: Verify problem_user can log in,problem_user,${login_password},success,Products,DEMO-113,Account with UI defects still reaches the products page.
+Test Case 04: Verify performance_glitch_user can log in,performance_glitch_user,${login_password},success,Products,DEMO-114,Slow account reaches the products page within the configured wait.
+Test Case 05: Verify valid user with wrong password is rejected,standard_user,${invalid_password},error,${err_bad_credentials},DEMO-115,Known user with a wrong password.
+Test Case 06: Verify unknown user is rejected,${unknown_username},${login_password},error,${err_bad_credentials},DEMO-116,User name that does not exist.
+Test Case 07: Verify empty password is rejected,standard_user,${EMPTY},error,${err_password_required},DEMO-117,Password field left empty.

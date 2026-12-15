@@ -58,6 +58,45 @@ def get_add_to_cart_button_xpath(product_name):
 Importing it as `Variables` exposes `${sort_dropdown}`. Importing it as
 `Library` exposes `Get Add To Cart Button Xpath` as a keyword. Both are needed.
 
+### API module
+
+`tests/API/` follows the same layering without locators:
+
+| Folder | Contains |
+|---|---|
+| `Keywords/api_keywords.robot` | One keyword per HTTP call (`Get All Posts`, `Create Post`, `Replace Post`, `Patch Post`, `Delete Post`), each asserting the expected status and returning the response, plus `Response Should Match Schema` and `Response Time Should Be Below` |
+| `Lib/api_lib.py` | `Validate Json Schema` (Draft 2020-12, via `jsonschema`) and `Get Response Time In Seconds` |
+| `Variables/api_variables.py` | Endpoints, limits and JSON schemas as Python dicts |
+| `TestCases/posts_api.robot` | CRUD, 404 negative, response-time and table-driven tests |
+
+Keywords return the whole `requests` response, not just the JSON body, so a
+test can check status, headers, timing and body from one call.
+
+## Data-driven tests
+
+Two styles are used, chosen by where the data lives:
+
+- **Native `[Template]`** for a short table that belongs with the test
+  (`posts_api.robot` Test Case 09, `login.robot` Test Case 04). All rows run
+  inside one test case.
+- **DataDriver** for data kept in a file
+  (`tests/UI/Login/TestCases/login_data_driven.robot` reading
+  `tests/UI/Login/TestData/login_matrix.csv`). DataDriver is imported as a
+  library; at suite start it replaces the single template test with one test
+  per CSV row, so each row passes, fails and is reported on its own.
+
+```
+login_matrix.csv row  ──>  Test Case NN (name, [Tags], [Documentation] from the row)
+                             └─ Login Matrix Row (suite-local template keyword)
+                                  └─ Login Should Result In (login_keywords.robot)
+```
+
+DataDriver only looks for the template keyword in the suite file itself, so
+the suite defines a thin `Login Matrix Row` that delegates to the reusable
+module keyword. Cells can hold `${variables}` (for example
+`${login_password}`), which Robot resolves at run time from the config and
+Variables files, so the CSV holds no credentials.
+
 ## Wait-first interaction
 
 `common_keywords.robot` wraps every interaction in explicit state waits before
@@ -88,4 +127,13 @@ uses it: the form validation and order tests depend on the cart test.
   file under `tests/**/TestCases/`. `utils/run_in_parallel.sh` starts them in
   batches, collects the exit codes, and merges every `output.xml` with `rebot`.
   Each container writes its results to `results-merge/<suite>/` through a bind
-  mount.
+  mount. Suites are selected by tag from per-test `[Tags]` lines or a suite-level
+  `Test Tags` setting (used by DataDriver suites, whose per-row tags live in the CSV).
+
+## Reporting and linting
+
+- **Robot reports**: `output.xml`, `log.html`, `report.html` in the `-d` directory.
+- **Allure**: the `allure_robotframework` listener writes raw results while the
+  tests run (`--listener allure_robotframework:results/allure`); the Allure CLI
+  turns them into an HTML report. CI publishes it to GitHub Pages.
+- **Robocop**: static checks for `.robot` files, configured in `pyproject.toml`.

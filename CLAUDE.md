@@ -16,9 +16,16 @@ https://jsonplaceholder.typicode.com. See README.md for commands.
 - Use `IF/ELSE`, `TRY/EXCEPT` and `RETURN` (not `Run Keyword If` / `[Return]`) in new keywords.
 - Every test: `Test Case NN: <Verb> ...` name, and `[Tags]` with a module tag, `regression` and a ticket ID.
 - Credentials and URLs come from `tests/Config/common/config_<env>.py`, which reads environment variables.
+- API tests (`tests/API/`): one request keyword per HTTP call returning the response; JSON schemas live in
+  `Variables/api_variables.py` and are checked with `Response Should Match Schema`. Tag with `api`.
+- Data-driven UI tests use DataDriver with CSVs in `tests/UI/<Module>/TestData/`; put module tag + `regression`
+  in `Test Tags`, ticket IDs in the CSV `[Tags]` column, and secrets as `${variables}` in cells.
+- `robocop check tests` must pass (config in `pyproject.toml`).
 
 ## Run
 ```bash
 export PYTHONPATH=.
 python -m robot -d results tests
+python -m robot --listener allure_robotframework:results/allure -d results tests   # with Allure results
+robocop check tests                                                                  # lint
 ```

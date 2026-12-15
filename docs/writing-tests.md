@@ -46,6 +46,80 @@ Rules:
 
 `generate_docker_compose.py` picks up new suites automatically.
 
+## Add an API test
+
+API tests live in `tests/API/` and use the request keywords in
+`Keywords/api_keywords.robot`. Each request keyword asserts the status code and
+returns the response:
+
+```robot
+Test Case 10: Verify a post can be fetched for user 2
+    [Tags]    api    regression    DEMO-410
+    ${response}=    Get All Posts    userId=2
+    Response Should Match Schema    ${response}    ${post_list_schema}
+    Response Time Should Be Below    ${response}
+```
+
+- Add new endpoints as keywords next to the existing ones, with
+  `expected_status` as an argument when a negative test needs another code.
+- Put JSON schemas in `Variables/api_variables.py` as Python dicts and validate
+  with `Response Should Match Schema`. A failure lists every violation with its
+  JSON path.
+- Tag API tests with `api`, `regression` and a ticket ID.
+
+## Add a data-driven test
+
+**Small table, kept with the test:** use `[Template]`; each row is one call of
+the template keyword.
+
+```robot
+Test Case 09: Verify each user owns the expected number of posts
+    [Tags]    api    regression    data_driven    DEMO-409
+    [Template]    Verify User Has Posts
+    1     ${posts_per_user}
+    11    0
+```
+
+**Data in a file, one test per row:** use DataDriver with a CSV in the module's
+`TestData/` folder. See `tests/UI/Login/TestCases/login_data_driven.robot`:
+
+```robot
+*** Settings ***
+Library           DataDriver    file=../TestData/login_matrix.csv    dialect=excel    encoding=utf_8
+Resource          ../../../Helper/loader.robot
+Test Template     Login Matrix Row
+Test Tags         login    regression    data_driven
+
+*** Test Cases ***
+Test Case 00: Verify login outcome for ${username}    Default    UserData    error    message
+
+*** Keywords ***
+Login Matrix Row
+    [Arguments]    ${username}    ${password}    ${expected_outcome}    ${expected_message}
+    Login Should Result In    ${username}    ${password}    ${expected_outcome}    ${expected_message}
+```
+
+The CSV header names the columns: `*** Test Cases ***` (the generated test
+name), one `${argument}` column per template argument, and optional `[Tags]`
+and `[Documentation]` columns:
+
+```csv
+*** Test Cases ***,${username},${password},${expected_outcome},${expected_message},[Tags],[Documentation]
+Test Case 01: Verify standard_user can log in,standard_user,${login_password},success,Products,DEMO-111,Regular account lands on the products page.
+```
+
+Rules for DataDriver suites:
+
+- Put the module tag and `regression` in `Test Tags` (the Docker compose
+  generator reads it to select the suite) and the ticket ID in each row's `[Tags]`.
+- Name each row `Test Case NN: <Verb> ...`; the template test's own name is
+  never run.
+- The template keyword must be defined in the suite file; keep it a one-line
+  delegate to a module keyword.
+- Reference secrets as `${variables}` in the CSV, never as literal values.
+- Use `dialect=excel` for comma-separated files (DataDriver's default is the
+  semicolon-separated `Excel-EU`).
+
 ## Locator guidelines
 
 - Prefer `data-test` / `data-testid` attributes, then ids, then
@@ -69,3 +143,16 @@ Rules:
   environment variables (`os.getenv("APP_PASSWORD")`).
 - Generate unique data with `Create Random String` / `Create Random Number`
   from `common_lib.py`.
+- Row-based data for DataDriver goes in `tests/UI/<Module>/TestData/*.csv`.
+
+## Lint before you commit
+
+```bash
+robocop check tests
+```
+
+Robocop must report no issues; CI fails otherwise. The rules disabled in
+`pyproject.toml` are the ones that contradict these conventions (lower-case
+logger keywords, per-test tags, `.robot` resource files, intentional import
+order). Fix other findings rather than disabling them; for a justified one-off,
+add `# robocop: off=<rule-name>` to that line.

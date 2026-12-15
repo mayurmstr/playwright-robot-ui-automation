@@ -50,14 +50,20 @@ def find_suites():
     return sorted(suites)
 
 
+TAG_SETTINGS = ("[Tags]", "Test Tags", "Force Tags", "Default Tags")
+
+
 def suite_has_any_tag(suite_rel_path, tags):
+    """True when a per-test [Tags] line or a suite-level Test Tags setting (used by
+    DataDriver suites, whose per-row tags live in the data file) has one of `tags`."""
     if not tags:
         return True
     with open(os.path.join(BASE_DIR, suite_rel_path)) as f:
         for line in f:
             line = line.strip()
-            if line.startswith("[Tags]") and set(line[len("[Tags]"):].split()) & set(tags):
-                return True
+            for setting in TAG_SETTINGS:
+                if line.startswith(setting) and set(line[len(setting):].split()) & set(tags):
+                    return True
     return False
 
 

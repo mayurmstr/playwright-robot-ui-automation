@@ -1,3 +1,7 @@
+*** Settings ***
+Documentation     Logging keywords (info, debug, steplog) and the failure screenshot.
+
+
 *** Keywords ***
 info
     [Arguments]    ${message}

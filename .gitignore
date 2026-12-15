@@ -29,3 +29,6 @@ Thumbs.db
 # Secrets
 .env
 *.env
+
+# Tool caches
+.robocop_cache/

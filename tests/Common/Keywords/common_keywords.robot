@@ -9,6 +9,7 @@ Variables         ../Locators/common_locators.py
 # ---------------------------------------------------------------------------
 # Wait-first interaction wrappers — use these instead of raw Click / Fill Text
 # ---------------------------------------------------------------------------
+
 Wait And Click On Element
     [Arguments]    ${locator}    ${wait_time}=${configurable_wait_time}
     Wait For Elements State    ${locator}    visible    timeout=${wait_time}
@@ -68,6 +69,7 @@ Element Text Should Be
 # ---------------------------------------------------------------------------
 # Application-level helpers
 # ---------------------------------------------------------------------------
+
 Login To Application
     [Documentation]    Submits the login form with the given (or configured) credentials.
     [Arguments]    ${username}=${login_username}    ${password}=${login_password}
