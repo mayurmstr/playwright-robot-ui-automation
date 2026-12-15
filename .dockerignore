@@ -1,0 +1,10 @@
+.git
+.gitignore
+.venv
+results
+Results
+results-merge
+README.md
+docker/docker-compose-*.yml
+__pycache__
+*.pyc

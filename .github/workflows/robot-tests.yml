@@ -1,0 +1,43 @@
+name: Robot Framework UI tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      include_tag:
+        description: "Tag to run (e.g. smoke, regression)"
+        default: "regression"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          rfbrowser init chromium
+
+      - name: Run tests
+        env:
+          PYTHONPATH: .
+        run: |
+          python -m robot --variable env_name:demo \
+            --include "${{ github.event.inputs.include_tag || 'regression' }}" \
+            --outputdir results tests
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: robot-results
+          path: results

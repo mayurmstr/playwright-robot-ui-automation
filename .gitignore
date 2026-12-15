@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Robot Framework / Playwright output
+results/
+Results/
+results-merge/
+output.xml
+log.html
+report.html
+browser/
+playwright-log.txt
+pabot_results/
+.pabotsuitenames
+
+# Generated compose files
+docker/docker-compose-*.yml
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
+*.env

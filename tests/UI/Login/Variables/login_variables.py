@@ -1,0 +1,5 @@
+invalid_password = "wrong_password"
+err_locked_out = "Epic sadface: Sorry, this user has been locked out."
+err_bad_credentials = "Epic sadface: Username and password do not match any user in this service"
+err_username_required = "Epic sadface: Username is required"
+err_password_required = "Epic sadface: Password is required"

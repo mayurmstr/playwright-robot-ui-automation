@@ -1,0 +1,6 @@
+robotframework>=7.3.2
+robotframework-browser>=19.13.0
+robotframework-requests>=0.9.4
+robotframework-dependencylibrary>=4.0.1
+robotframework-pabot>=2.18.0
+requests>=2.31.0
